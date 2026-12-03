@@ -1,8 +1,8 @@
 {
-  "name": "hand-tracked-ping-pong",
+  "name": "holohand-ping-pong-game",
   "private": true,
-  "version": "1.0.0",
-  "description": "A two-player ping-pong game controlled by both hands using real-time webcam hand tracking.",
+  "version": "1.0.2",
+  "description": "A fast two-player 3D ping-pong game controlled by real-time webcam hand tracking.",
   "type": "module",
   "scripts": {
     "dev": "vite --open",

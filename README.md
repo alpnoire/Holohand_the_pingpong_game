@@ -1,96 +1,122 @@
-[Reading 87 lines from start (total: 87 lines, 0 remaining)]
+# HoloHand Ping Pong Game
 
-# Hand Tracked Ping Pong 🏓
+**A fast, webcam-controlled 3D table-tennis game where your hands become the paddles.**
 
-A browser-based, two-player table-tennis game controlled by both hands through a webcam. The game is laid out in landscape: players face each other from the left and right ends of the table.
+HoloHand Ping Pong Game uses real-time two-hand tracking to turn your palms into virtual table-tennis paddles. Play solo with both hands or challenge a friend. Read the incoming ball, position your paddle, and swing at the right moment to send the ball back across the table.
+
+This is a standalone project and is separate from HoloHand Physics Lab.
 
 ## Gameplay
 
-- **Player 1:** controls the cyan paddle on the left with the left hand.
-- **Player 2:** controls the coral paddle on the right with the right hand.
-- Move each palm up and down to position its paddle along the end of the table.
+- **Player 1:** controls the cyan paddle on the left using the left hand.
+- **Player 2:** controls the coral paddle on the right using the right hand.
+- Move your palm up and down to position your paddle.
 - Intercept the incoming ball to return it across the net.
-- Contact point controls shot angle; a faster hand swing transfers more energy to the ball.
-- The ball accelerates through longer rallies, making timing and clean contact increasingly important.
-- Fixed-step physics and swept paddle collisions improve fast-ball collision accuracy.
-- Keep both hands visible to play. No physical paddles, controllers or wearables.
-
-Play solo using both hands, or stand with a friend and each control one paddle.
+- Contact position influences the direction and angle of the shot.
+- Faster hand swings transfer more energy to the ball, producing faster returns and smashes.
+- The ball accelerates as rallies continue, increasing the challenge.
+- Play solo using both hands or play with another person.
 
 ## Features
 
-- Landscape-oriented table-tennis court with left-versus-right gameplay.
-- Real-time two-hand tracking using MediaPipe Hand Landmarker.
+- Landscape-oriented 3D table-tennis court with left-versus-right gameplay.
+- Real-time two-hand tracking with MediaPipe Hand Landmarker.
 - Two independently controlled virtual paddles.
-- 3D table, centre net, ball, side-wall rebounds and motion trail.
-- Hand-motion energy transfer, speed-based smashes and rally acceleration.
-- Fixed-step simulation and swept collision detection to reduce missed high-speed contacts.
-- Live two-player score and rally counter.
-- Responsive camera framing for landscape and portrait screens, with a rotate-to-landscape hint on phones.
-- Webcam background toggle.
-- Local browser processing. No backend or API key.
+- Hand-swing-powered shots and rally speed progression.
+- Contact-offset aiming and vertical trajectory control.
+- Fixed-step physics simulation and swept paddle collision detection to reduce missed high-speed contacts.
+- Table boundaries, net, ball trail, paddle details and shadows.
+- Live score, rally counter and hit notifications.
+- Responsive camera framing with a rotate-to-landscape hint on phones.
+- Optional webcam background.
+- Local browser processing. No backend or API key is required.
 
-## Tech stack
+## Technology
 
-- JavaScript (ES modules)
-- Three.js
-- MediaPipe Tasks Vision
-- Vite
+| Component | Technology |
+| --- | --- |
+| Language | JavaScript, ES modules |
+| 3D rendering and scene | Three.js |
+| Hand tracking | MediaPipe Tasks Vision |
+| Development server and build | Vite |
+| Runtime | Modern Chromium-based browser |
+
+## Requirements
+
+- Node.js 18 or newer
+- npm
+- Chrome or Microsoft Edge
+- Webcam
+- Good lighting and enough room to keep both hands in view
 
 ## Run locally
 
-Requirements: Node.js 18+ and a Chromium-based browser (Chrome or Edge).
-
 ```bash
-git clone https://github.com/alpnoire/hand-tracked-ping-pong.git
-cd hand-tracked-ping-pong
+git clone https://github.com/alpnoire/holohand-ping-pong-game.git
+cd holohand-ping-pong-game
 npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite, allow camera access and show both hands. Camera access works on `localhost` or an HTTPS deployment.
+Open the local URL printed by Vite, allow camera access and show both hands. Webcam access works on `localhost` or an HTTPS origin.
+
+Create and preview a production build:
+
+```bash
+npm run build
+npm run preview
+```
 
 ## Controls
 
 | Action | Input |
 | --- | --- |
-| Player 1 paddle | Move left hand up and down |
-| Player 2 paddle | Move right hand up and down |
-| Return the ball | Intercept it with your paddle |
-| Aim the return | Meet the ball near the top or bottom edge of your paddle |
+| Player 1 paddle | Move your left hand up and down |
+| Player 2 paddle | Move your right hand up and down |
+| Return the ball | Intercept it with your virtual paddle |
+| Aim your shot | Meet the ball near the upper or lower edge of your paddle |
 | Hit harder | Accelerate your hand as the ball arrives |
 | Handle fast rallies | Track the ball early and make a short, controlled swing |
 | Restart match | Press `R` |
+
+## Physics and hit detection
+
+The game uses a custom fixed-step simulation. Paddle collisions use swept movement checks to reduce tunnelling when the ball or hand moves quickly. The contact point contributes to the outgoing shot angle, while paddle velocity contributes energy to the return. Rally progression increases ball speed within a configured limit.
+
+These mechanics are designed for responsive arcade gameplay. They are not intended to reproduce professional table-tennis physics exactly.
 
 ## Project structure
 
 ```text
 src/
-  main.js           App loop, two-hand input and game UI
+  main.js           Application loop, two-hand input and game interface
   handTracking.js   MediaPipe two-hand tracking
-  gestureEngine.js Hand landmark and palm-position processing
-  physicsWorld.js   Landscape table, paddles, ball physics and scoring
+  gestureEngine.js  Hand landmark and palm-position processing
+  physicsWorld.js   Table, paddles, ball physics, collisions and scoring
   styles.css        Interface styling
-index.html
+public/             Static assets and MediaPipe runtime files
+scripts/
+  setup.mjs         Asset setup used during installation
+index.html          Application entry point
 ```
 
-## Notes
+## Tips and troubleshooting
 
-- Landscape orientation gives the best playing view. On a phone, rotate the device sideways.
+- Landscape orientation gives the best playing view. Rotate your phone sideways.
 - Use even lighting and keep both hands fully visible inside the camera frame.
-- The left and right hand labels from MediaPipe determine which end each player controls.
-- This is an interactive arcade prototype with a lightweight custom physics simulation, not a professional table-tennis simulator.
-- The camera feed and landmark processing stay on-device.
+- Keep your hands separated enough for MediaPipe to identify them independently.
+- The left and right hand labels determine which paddle each player controls.
+- If camera access is blocked, use `localhost` or HTTPS and check browser permissions.
+- Close other applications that may be using the webcam.
+- The camera feed and hand landmark processing stay on-device.
 
 ## Roadmap
 
-- Add sound effects, serve selection and match point rules.
-- Improve 3D ball trajectory and depth-aware hand interaction.
+- Add sound effects, serve selection and match-point rules.
+- Improve depth-aware hand interaction and ball trajectory.
 - Add difficulty and tournament modes.
 - Add remote multiplayer.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
-
-[executed on device: Arslan-Genesis (c64791cd-1973-481d-9948-220a763b88e5)]
+Released under the MIT License. See [LICENSE](LICENSE).
