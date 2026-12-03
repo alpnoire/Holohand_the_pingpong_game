@@ -1,13 +1,13 @@
 # Hand Tracked Ping Pong 🏓
 
-A browser-based, two-player table-tennis game controlled by both hands through a webcam. Each tracked hand controls a paddle on the opposite end of the virtual table.
+A browser-based, two-player table-tennis game controlled by both hands through a webcam. The game is laid out in landscape: players face each other from the left and right ends of the table.
 
 ## Gameplay
 
-- **Player 1:** controls the cyan paddle with the left hand.
-- **Player 2:** controls the coral paddle with the right hand.
-- Move each palm horizontally to position its paddle.
-- Intercept the incoming ball to return it to the other side.
+- **Player 1:** controls the cyan paddle on the left with the left hand.
+- **Player 2:** controls the coral paddle on the right with the right hand.
+- Move each palm up and down to position its paddle along the end of the table.
+- Intercept the incoming ball to return it across the net.
 - Hand movement adds direction and power to each return.
 - Keep both hands visible to play. No physical paddles, controllers or wearables.
 
@@ -15,11 +15,13 @@ Play solo using both hands, or stand with a friend and each control one paddle.
 
 ## Features
 
+- Landscape-oriented table-tennis court with left-versus-right gameplay.
 - Real-time two-hand tracking using MediaPipe Hand Landmarker.
 - Two independently controlled virtual paddles.
-- 3D table, net, ball, bounce physics and motion trail.
+- 3D table, centre net, ball, side-wall rebounds and motion trail.
 - Hand-motion influenced ball returns.
 - Live two-player score and rally counter.
+- Responsive camera framing for landscape and portrait screens, with a rotate-to-landscape hint on phones.
 - Webcam background toggle.
 - Local browser processing. No backend or API key.
 
@@ -47,9 +49,9 @@ Open the local URL printed by Vite, allow camera access and show both hands. Cam
 
 | Action | Input |
 | --- | --- |
-| Player 1 paddle | Move left hand |
-| Player 2 paddle | Move right hand |
-| Return the ball | Intercept with your paddle |
+| Player 1 paddle | Move left hand up and down |
+| Player 2 paddle | Move right hand up and down |
+| Return the ball | Intercept it with your paddle |
 | Add shot direction / power | Move your hand as you make contact |
 | Restart match | Press `R` |
 
@@ -60,15 +62,16 @@ src/
   main.js           App loop, two-hand input and game UI
   handTracking.js   MediaPipe two-hand tracking
   gestureEngine.js Hand landmark and palm-position processing
-  physicsWorld.js   Table, paddles, ball physics and scoring
+  physicsWorld.js   Landscape table, paddles, ball physics and scoring
   styles.css        Interface styling
 index.html
 ```
 
 ## Notes
 
+- Landscape orientation gives the best playing view. On a phone, rotate the device sideways.
 - Use even lighting and keep both hands fully visible inside the camera frame.
-- The left and right hand labels from MediaPipe determine the two paddles.
+- The left and right hand labels from MediaPipe determine which end each player controls.
 - This is an interactive arcade prototype with a lightweight custom physics simulation, not a professional table-tennis simulator.
 - The camera feed and landmark processing stay on-device.
 

@@ -38,3 +38,38 @@ body.feed #video{display:block}.backdrop{position:fixed;inset:0;background:radia
 .scoreboard>div:last-child b{color:#ff858a}
 .metrics b{font-size:10px}
 @media(max-height:820px){.panel{padding-top:15px;padding-bottom:15px}.panel h1{font-size:25px}.intro{font-size:11px;margin-top:8px}.scoreboard{margin-top:10px;padding:8px}.panel .instructions{margin-top:10px}.panel .instruction{margin:6px 0}.footer-note{padding-top:9px}}
+
+/* LANDSCAPE GAME LAYOUT: table runs left-to-right, players face each other. */
+.panel{
+  left:50%;right:auto;top:auto;bottom:14px;transform:translateX(-50%);
+  width:min(820px,calc(100vw - 36px));max-height:150px;
+  padding:12px 16px;display:grid;grid-template-columns:minmax(180px, .85fr) minmax(360px, 1.8fr);
+  align-items:center;gap:14px;overflow:hidden;
+  background:linear-gradient(120deg,rgba(8,19,31,.92),rgba(10,24,36,.84));
+}
+.panel>.eyebrow,.panel>h1,.panel>.intro,.panel>.instructions,.panel>.footer-note{display:none}
+.panel .scoreboard{margin:0;min-width:0;padding:10px 8px;gap:9px}
+.panel .scoreboard>div:not(.score-divider){gap:4px}
+.panel .scoreboard span{font-size:7px;white-space:normal;text-align:center}
+.panel .scoreboard b{font-size:24px}
+.panel .metrics{margin:0;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.panel .metrics>div{padding:7px 8px}
+.panel .metrics span{font-size:7px;margin-bottom:4px}
+.panel .metrics b{font-size:9px}
+.bottom-hint{display:none}
+@media(max-width:760px){
+  .panel{left:10px;right:10px;bottom:9px;top:auto;transform:none;width:auto;max-height:130px;
+    padding:8px;grid-template-columns:1fr;gap:7px;border-radius:13px}
+  .panel .scoreboard{padding:5px 8px}
+  .panel .scoreboard b{font-size:19px}
+  .panel .metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  .panel .metrics>div{padding:5px}
+  .panel .metrics span{font-size:6px}
+  .panel .metrics b{font-size:8px}
+  .topbar{top:10px}
+}
+@media(orientation:portrait) and (max-width:760px){
+  body:after{content:"Rotate your phone to landscape for the full ping-pong table";position:fixed;z-index:4;top:58px;left:50%;transform:translateX(-50%);
+    width:max-content;max-width:90vw;padding:8px 13px;border:1px solid #70dafa55;border-radius:20px;
+    background:#081522dd;color:#c8f4ff;font-size:10px;text-align:center;pointer-events:none}
+}

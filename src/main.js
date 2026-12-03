@@ -1,4 +1,4 @@
-import './styles.css';
+﻿import './styles.css';
 import * as THREE from 'three';
 import { HandTracker } from './handTracking.js';
 import { GestureEngine, HAND_CONNECTIONS } from './gestureEngine.js';
@@ -12,7 +12,7 @@ const ctx = overlay.getContext('2d');
 let width = innerWidth, height = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
 renderer.setClearColor(0x000000, 0);
-const camera = new THREE.PerspectiveCamera(48, width / height, 0.1, 100);
+const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
 camera.position.set(0, 0, 11.5);
 const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(0x080d19, 0.018);
@@ -22,6 +22,9 @@ function resize() {
   overlay.width = width * dpr; overlay.height = height * dpr;
   overlay.style.width = width + 'px'; overlay.style.height = height + 'px';
   camera.aspect = width / height; camera.updateProjectionMatrix();
+  const halfBoardWidth = 4.39, halfBoardHeight = 2.86;
+  const fitHalfExtent = Math.max(halfBoardHeight, halfBoardWidth / camera.aspect);
+  camera.position.set(0, 0, (fitHalfExtent / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) * 1.12);
   renderer.setPixelRatio(dpr); renderer.setSize(width, height, false);
 }
 resize();
@@ -61,7 +64,7 @@ function setStatus(text, cls = '') {
 }
 async function startCamera() {
   $('start').classList.add('gone');
-  setStatus('Starting camera…', 'warn');
+  setStatus('Starting cameraâ€¦', 'warn');
   try {
     const stream = await navigator.mediaDevices.getUserMedia({
       video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' }, audio: false,
@@ -70,11 +73,11 @@ async function startCamera() {
     await video.play();
     cameraOn = true;
     document.body.classList.add('feed');
-    setStatus('Loading hand tracking…', 'warn');
+    setStatus('Loading hand trackingâ€¦', 'warn');
     await tracker.init();
     physics.startGame();
     setStatus('Show both hands', 'warn');
-    toast('Player 1: left hand · Player 2: right hand');
+    toast('Player 1: left hand Â· Player 2: right hand');
   } catch (error) {
     console.error(error);
     setStatus('Camera unavailable', 'warn');
@@ -95,7 +98,7 @@ function updateHands(dt) {
   if (left && right) {
     setStatus('Both players ready', 'ok');
     $('gesture').textContent = 'TWO-HAND DUEL';
-    $('hint').textContent = 'Player 1: left hand · Player 2: right hand · Move your palms to return the ball.';
+    $('hint').textContent = 'Player 1: left hand Â· Player 2: right hand Â· Move your palms to return the ball.';
   } else if (cameraOn) {
     setStatus('Find both hands', 'warn');
     $('gesture').textContent = 'WAITING FOR 2 HANDS';
@@ -144,6 +147,7 @@ requestAnimationFrame(frame);
 addEventListener('keydown', (event) => {
   if (event.key.toLowerCase() === 'r' && cameraOn) {
     physics.startGame();
-    toast('New match · get both hands ready');
+    toast('New match Â· get both hands ready');
   }
 });
+

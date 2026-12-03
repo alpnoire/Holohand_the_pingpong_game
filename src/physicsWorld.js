@@ -9,7 +9,9 @@ export class PhysicsWorld {
     this.pointer = new THREE.Vector2();
     this.hit = new THREE.Vector3();
     this.handPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -0.35);
+    // Landscape court: long axis is horizontal, paddles face one another.
     this.bounds = { x: 4.25, y: 2.72 };
+    this.paddleX = this.bounds.x - 0.72;
     this.ballRadius = 0.16;
     this.paddleRadius = 0.49;
     this.scores = { left: 0, right: 0 };
@@ -30,11 +32,11 @@ export class PhysicsWorld {
     this.buildCourt();
 
     this.paddles = {
-      left: this.buildPaddle(0x37d9ff, 0.92),
-      right: this.buildPaddle(0xff6b72, 0.92),
+      left: this.buildPaddle(0x37d9ff, 0.92, Math.PI / 2),
+      right: this.buildPaddle(0xff6b72, 0.92, -Math.PI / 2),
     };
-    this.paddles.left.position.set(0, -2.18, 0.92);
-    this.paddles.right.position.set(0, 2.18, 0.92);
+    this.paddles.left.position.set(-this.paddleX, 0, 0.92);
+    this.paddles.right.position.set(this.paddleX, 0, 0.92);
 
     this.ball = new THREE.Mesh(
       new THREE.SphereGeometry(this.ballRadius, 32, 24),
@@ -83,21 +85,22 @@ export class PhysicsWorld {
       mesh.position.set(x, y, 0.145);
       this.scene.add(mesh);
     };
+    // Centre net runs vertically across the narrow side of the landscape table.
     line(0.025, this.bounds.y * 2, 0, 0);
     line(this.bounds.x * 2, 0.025, 0, -this.bounds.y + 0.18);
     line(this.bounds.x * 2, 0.025, 0, this.bounds.y - 0.18);
 
     const net = new THREE.Mesh(
-      new THREE.BoxGeometry(this.bounds.x * 2 + 0.3, 0.2, 0.1),
+      new THREE.BoxGeometry(0.2, this.bounds.y * 2 + 0.3, 0.1),
       new THREE.MeshStandardMaterial({ color: 0xd8e8e4, roughness: 0.85, transparent: true, opacity: 0.78 }),
     );
     net.position.set(0, 0, 0.43);
     this.scene.add(net);
     const netTop = new THREE.Mesh(
-      new THREE.BoxGeometry(this.bounds.x * 2 + 0.35, 0.035, 0.13),
+      new THREE.BoxGeometry(0.24, this.bounds.y * 2 + 0.35, 0.13),
       new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 }),
     );
-    netTop.position.set(0, 0.11, 0.45);
+    netTop.position.set(0, 0, 0.45);
     this.scene.add(netTop);
 
     const floor = new THREE.Mesh(
@@ -108,7 +111,7 @@ export class PhysicsWorld {
     this.scene.add(floor);
   }
 
-  buildPaddle(color, z) {
+  buildPaddle(color, z, rotation) {
     const group = new THREE.Group();
     const face = new THREE.Mesh(
       new THREE.CircleGeometry(this.paddleRadius, 40),
@@ -134,6 +137,7 @@ export class PhysicsWorld {
     );
     glow.position.z = -0.02;
     group.add(glow);
+    group.rotation.z = rotation;
     group.position.z = z;
     this.scene.add(group);
     return group;
@@ -148,8 +152,8 @@ export class PhysicsWorld {
 
   updatePaddles(hands, dt) {
     const players = [
-      { key: 'left', id: 'Left', y: -2.18 },
-      { key: 'right', id: 'Right', y: 2.18 },
+      { key: 'left', id: 'Left', x: -this.paddleX },
+      { key: 'right', id: 'Right', x: this.paddleX },
     ];
     for (const player of players) {
       const hand = hands.find((item) => item.id === player.id && !item.held);
@@ -161,8 +165,8 @@ export class PhysicsWorld {
         continue;
       }
       const point = this.worldPoint(hand.palm.x, hand.palm.y);
-      const x = THREE.MathUtils.clamp(point.x, -this.bounds.x + this.paddleRadius, this.bounds.x - this.paddleRadius);
-      const current = new THREE.Vector2(x, player.y);
+      const y = THREE.MathUtils.clamp(point.y, -this.bounds.y + this.paddleRadius, this.bounds.y - this.paddleRadius);
+      const current = new THREE.Vector2(player.x, y);
       if (this.previous[player.key]) {
         this.paddleVelocity[player.key].copy(current).sub(this.previous[player.key])
           .divideScalar(Math.max(dt, 0.008)).clampLength(0, 15);
@@ -170,7 +174,7 @@ export class PhysicsWorld {
         this.paddleVelocity[player.key].set(0, 0);
       }
       this.previous[player.key] = current.clone();
-      paddle.position.set(x, player.y, 0.92);
+      paddle.position.set(player.x, y, 0.92);
       paddle.visible = true;
     }
     const ready = players.every((player) => this.paddles[player.key].visible);
@@ -190,8 +194,8 @@ export class PhysicsWorld {
 
   serve() {
     const direction = Math.random() < 0.5 ? -1 : 1;
-    this.ballPosition.set((Math.random() - 0.5) * 0.8, 0);
-    this.ballVelocity.set((Math.random() - 0.5) * 1.6, direction * 4.9);
+    this.ballPosition.set(0, (Math.random() - 0.5) * 0.7);
+    this.ballVelocity.set(direction * 4.9, (Math.random() - 0.5) * 1.6);
     this.ball.position.set(this.ballPosition.x, this.ballPosition.y, 0.72);
     this.waitingForServe = false;
     this.hitCooldown = 0.18;
@@ -201,10 +205,10 @@ export class PhysicsWorld {
 
   hitPaddle(key) {
     const paddle = this.paddles[key];
-    const offset = (this.ballPosition.x - paddle.position.x) / this.paddleRadius;
-    const handSpeed = this.paddleVelocity[key].x;
-    this.ballVelocity.x = THREE.MathUtils.clamp(offset * 3.3 + handSpeed * 0.42, -6.8, 6.8);
-    this.ballVelocity.y = (key === 'left' ? 1 : -1) * Math.max(4.8, Math.abs(this.ballVelocity.y) * 1.04 + 0.45);
+    const offset = (this.ballPosition.y - paddle.position.y) / this.paddleRadius;
+    const handSpeed = this.paddleVelocity[key].y;
+    this.ballVelocity.y = THREE.MathUtils.clamp(offset * 3.3 + handSpeed * 0.42, -6.8, 6.8);
+    this.ballVelocity.x = (key === 'left' ? 1 : -1) * Math.max(4.8, Math.abs(this.ballVelocity.x) * 1.04 + 0.45);
     this.ballVelocity.clampLength(0, 8.8);
     this.rally++;
     this.hitCooldown = 0.15;
@@ -239,44 +243,45 @@ export class PhysicsWorld {
     }
 
     this.ballPosition.addScaledVector(this.ballVelocity, step);
-    if (Math.abs(this.ballPosition.x) > this.bounds.x - this.ballRadius) {
-      this.ballPosition.x = THREE.MathUtils.clamp(this.ballPosition.x, -this.bounds.x + this.ballRadius, this.bounds.x - this.ballRadius);
-      this.ballVelocity.x *= -0.94;
+    // Side walls are the long edges of the horizontal table.
+    if (Math.abs(this.ballPosition.y) > this.bounds.y - this.ballRadius) {
+      this.ballPosition.y = THREE.MathUtils.clamp(this.ballPosition.y, -this.bounds.y + this.ballRadius, this.bounds.y - this.ballRadius);
+      this.ballVelocity.y *= -0.94;
     }
 
-    if (this.hitCooldown <= 0 && this.ballVelocity.y < 0) {
+    if (this.hitCooldown <= 0 && this.ballVelocity.x < 0) {
       const paddle = this.paddles.left;
-      if (paddle.visible && this.ballPosition.y <= paddle.position.y + this.paddleRadius * 0.55) {
-        if (Math.abs(this.ballPosition.x - paddle.position.x) <= this.paddleRadius + this.ballRadius) {
-          this.ballPosition.y = paddle.position.y + this.paddleRadius * 0.55;
+      if (paddle.visible && this.ballPosition.x <= paddle.position.x + this.paddleRadius * 0.55) {
+        if (Math.abs(this.ballPosition.y - paddle.position.y) <= this.paddleRadius + this.ballRadius) {
+          this.ballPosition.x = paddle.position.x + this.paddleRadius * 0.55;
           this.hitPaddle('left');
-        } else if (this.ballPosition.y < -this.bounds.y - 0.15) {
+        } else if (this.ballPosition.x < -this.bounds.x - 0.15) {
           this.scorePoint('right');
         }
       }
     }
 
-    if (this.hitCooldown <= 0 && this.ballVelocity.y > 0) {
+    if (this.hitCooldown <= 0 && this.ballVelocity.x > 0) {
       const paddle = this.paddles.right;
-      if (paddle.visible && this.ballPosition.y >= paddle.position.y - this.paddleRadius * 0.55) {
-        if (Math.abs(this.ballPosition.x - paddle.position.x) <= this.paddleRadius + this.ballRadius) {
-          this.ballPosition.y = paddle.position.y - this.paddleRadius * 0.55;
+      if (paddle.visible && this.ballPosition.x >= paddle.position.x - this.paddleRadius * 0.55) {
+        if (Math.abs(this.ballPosition.y - paddle.position.y) <= this.paddleRadius + this.ballRadius) {
+          this.ballPosition.x = paddle.position.x - this.paddleRadius * 0.55;
           this.hitPaddle('right');
-        } else if (this.ballPosition.y > this.bounds.y + 0.15) {
+        } else if (this.ballPosition.x > this.bounds.x + 0.15) {
           this.scorePoint('left');
         }
       }
     }
 
-    if (this.ballPosition.y < -this.bounds.y - 0.3) this.scorePoint('right');
-    else if (this.ballPosition.y > this.bounds.y + 0.3) this.scorePoint('left');
+    if (this.ballPosition.x < -this.bounds.x - 0.3) this.scorePoint('right');
+    else if (this.ballPosition.x > this.bounds.x + 0.3) this.scorePoint('left');
 
     this.ball.position.set(this.ballPosition.x, this.ballPosition.y, 0.72);
     this.ball.rotation.x += step * this.ballVelocity.y * 0.8;
     this.ball.rotation.y += step * this.ballVelocity.x * 0.8;
     this.ballShadow.position.x = this.ballPosition.x;
     this.ballShadow.position.y = this.ballPosition.y;
-    this.ballShadow.material.opacity = THREE.MathUtils.clamp(0.34 - Math.abs(this.ballVelocity.y) * 0.018, 0.12, 0.34);
+    this.ballShadow.material.opacity = THREE.MathUtils.clamp(0.34 - Math.abs(this.ballVelocity.x) * 0.018, 0.12, 0.34);
 
     this.trailPoints.push(new THREE.Vector3(this.ballPosition.x, this.ballPosition.y, 0.68));
     if (this.trailPoints.length > 10) this.trailPoints.shift();

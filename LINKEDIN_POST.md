@@ -1,19 +1,17 @@
-I built a new computer-vision game: Hand Tracked Ping Pong 🏓
+I’ve updated Hand Tracked Ping Pong into a landscape-style, left-versus-right game. 🏓
 
-The idea is simple: use both hands to play a virtual table-tennis match.
-
-Each hand controls its own paddle:
-• Left hand controls Player 1's cyan paddle
-• Right hand controls Player 2's coral paddle
-• Move your palm to position the paddle
-• Intercept the ball to return it across the table
-• Hand movement influences the direction and power of each shot
+Both players face each other across a horizontal virtual table:
+• Left hand controls the cyan paddle on the left
+• Right hand controls the coral paddle on the right
+• Move your palm up and down to position your paddle
+• Intercept the ball to send it back across the net
+• Your hand movement influences shot direction and power
 
 Built with JavaScript, Three.js, MediaPipe Hand Landmarker and Vite.
 
 You can play solo using both hands or challenge a friend, with each person controlling one side.
 
-This is an experiment in natural human-computer interaction, combining real-time hand tracking with a small physics-based arcade game.
+The project explores natural human-computer interaction through real-time hand tracking and a lightweight physics-based arcade game.
 
 Project: https://github.com/alpnoire/hand-tracked-ping-pong
 
