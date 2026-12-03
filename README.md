@@ -1,3 +1,5 @@
+[Reading 87 lines from start (total: 87 lines, 0 remaining)]
+
 # Hand Tracked Ping Pong 🏓
 
 A browser-based, two-player table-tennis game controlled by both hands through a webcam. The game is laid out in landscape: players face each other from the left and right ends of the table.
@@ -8,7 +10,9 @@ A browser-based, two-player table-tennis game controlled by both hands through a
 - **Player 2:** controls the coral paddle on the right with the right hand.
 - Move each palm up and down to position its paddle along the end of the table.
 - Intercept the incoming ball to return it across the net.
-- Hand movement adds direction and power to each return.
+- Contact point controls shot angle; a faster hand swing transfers more energy to the ball.
+- The ball accelerates through longer rallies, making timing and clean contact increasingly important.
+- Fixed-step physics and swept paddle collisions improve fast-ball collision accuracy.
 - Keep both hands visible to play. No physical paddles, controllers or wearables.
 
 Play solo using both hands, or stand with a friend and each control one paddle.
@@ -19,7 +23,8 @@ Play solo using both hands, or stand with a friend and each control one paddle.
 - Real-time two-hand tracking using MediaPipe Hand Landmarker.
 - Two independently controlled virtual paddles.
 - 3D table, centre net, ball, side-wall rebounds and motion trail.
-- Hand-motion influenced ball returns.
+- Hand-motion energy transfer, speed-based smashes and rally acceleration.
+- Fixed-step simulation and swept collision detection to reduce missed high-speed contacts.
 - Live two-player score and rally counter.
 - Responsive camera framing for landscape and portrait screens, with a rotate-to-landscape hint on phones.
 - Webcam background toggle.
@@ -52,7 +57,9 @@ Open the local URL printed by Vite, allow camera access and show both hands. Cam
 | Player 1 paddle | Move left hand up and down |
 | Player 2 paddle | Move right hand up and down |
 | Return the ball | Intercept it with your paddle |
-| Add shot direction / power | Move your hand as you make contact |
+| Aim the return | Meet the ball near the top or bottom edge of your paddle |
+| Hit harder | Accelerate your hand as the ball arrives |
+| Handle fast rallies | Track the ball early and make a short, controlled swing |
 | Restart match | Press `R` |
 
 ## Project structure
@@ -85,3 +92,5 @@ index.html
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+[executed on device: Arslan-Genesis (c64791cd-1973-481d-9948-220a763b88e5)]

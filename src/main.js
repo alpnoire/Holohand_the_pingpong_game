@@ -1,4 +1,4 @@
-﻿import './styles.css';
+import './styles.css';
 import * as THREE from 'three';
 import { HandTracker } from './handTracking.js';
 import { GestureEngine, HAND_CONNECTIONS } from './gestureEngine.js';
@@ -44,7 +44,10 @@ const physics = new PhysicsWorld(scene, camera, (event, value) => {
     $('rally-score').textContent = String(value.rally);
   }
   if (event === 'HANDS') $('hand-count').textContent = String(value);
-  if (event === 'HIT') toast(value.player === 'left' ? 'Player 1 returns!' : 'Player 2 returns!');
+  if (event === 'HIT') {
+    const label = value.player === 'left' ? 'PLAYER 1' : 'PLAYER 2';
+    toast(value.swing > 7 ? `ÃƒÂ°Ã…Â¸Ã¢â‚¬ÂÃ‚Â¥ SMASH! ${label} Ãƒâ€šÃ‚Â· ${value.speed}` : `${label} returns Ãƒâ€šÃ‚Â· ${value.speed}`);
+  }
   if (event === 'POINT') toast(value === 'left' ? 'Point to Player 1!' : 'Point to Player 2!');
   if (event === 'SERVE') toast('Rally on!');
 });
@@ -64,7 +67,7 @@ function setStatus(text, cls = '') {
 }
 async function startCamera() {
   $('start').classList.add('gone');
-  setStatus('Starting cameraâ€¦', 'warn');
+  setStatus('Starting cameraÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦', 'warn');
   try {
     const stream = await navigator.mediaDevices.getUserMedia({
       video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' }, audio: false,
@@ -73,11 +76,11 @@ async function startCamera() {
     await video.play();
     cameraOn = true;
     document.body.classList.add('feed');
-    setStatus('Loading hand trackingâ€¦', 'warn');
+    setStatus('Loading hand trackingÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦', 'warn');
     await tracker.init();
     physics.startGame();
     setStatus('Show both hands', 'warn');
-    toast('Player 1: left hand Â· Player 2: right hand');
+    toast('Player 1: left hand ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· Player 2: right hand');
   } catch (error) {
     console.error(error);
     setStatus('Camera unavailable', 'warn');
@@ -88,17 +91,18 @@ async function startCamera() {
 $('btn-cam').onclick = startCamera;
 $('btn-feed').onclick = () => document.body.classList.toggle('feed');
 
-function updateHands(dt) {
+function updateHands(dt, freshFrame = false) {
   const live = hands.filter((hand) => !hand.held);
   const left = live.some((hand) => hand.id === 'Left');
   const right = live.some((hand) => hand.id === 'Right');
-  physics.updatePaddles(live, dt);
+  // Estimate paddle velocity only when MediaPipe has delivered a new camera frame.
+  if (freshFrame) physics.updatePaddles(live, dt);
   $('left-hand').textContent = left ? 'CONNECTED' : 'NOT FOUND';
   $('right-hand').textContent = right ? 'CONNECTED' : 'NOT FOUND';
   if (left && right) {
     setStatus('Both players ready', 'ok');
     $('gesture').textContent = 'TWO-HAND DUEL';
-    $('hint').textContent = 'Player 1: left hand Â· Player 2: right hand Â· Move your palms to return the ball.';
+    $('hint').textContent = 'Player 1: left hand ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· Player 2: right hand ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· Move your palms to return the ball.';
   } else if (cameraOn) {
     setStatus('Find both hands', 'warn');
     $('gesture').textContent = 'WAITING FOR 2 HANDS';
@@ -127,16 +131,22 @@ function drawHands() {
 }
 
 let previous = performance.now() / 1000;
+let previousHandFrame = 0;
 function frame(now) {
   const time = now / 1000;
   const dt = Math.min(0.04, Math.max(0.001, time - previous));
   previous = time;
+  let freshHandFrame = false;
+  let handDt = dt;
   if (cameraOn && tracker.ready && video.readyState >= 2 && video.currentTime !== lastVideoTime) {
     lastVideoTime = video.currentTime;
+    handDt = previousHandFrame ? Math.min(0.08, Math.max(0.008, time - previousHandFrame)) : 1 / 30;
+    previousHandFrame = time;
     const detected = tracker.detect(video, now);
     hands = gestures.update(detected, time, mapPoint, (video.videoWidth || 16) / (video.videoHeight || 9)).hands;
+    freshHandFrame = true;
   }
-  updateHands(dt);
+  updateHands(handDt, freshHandFrame);
   physics.update(dt);
   drawHands();
   renderer.render(scene, camera);
@@ -147,7 +157,8 @@ requestAnimationFrame(frame);
 addEventListener('keydown', (event) => {
   if (event.key.toLowerCase() === 'r' && cameraOn) {
     physics.startGame();
-    toast('New match Â· get both hands ready');
+    toast('New match ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· get both hands ready');
   }
 });
+
 
