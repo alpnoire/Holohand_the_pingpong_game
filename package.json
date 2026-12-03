@@ -1,0 +1,20 @@
+{
+  "name": "hand-tracked-ping-pong",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A two-player ping-pong game controlled by both hands using real-time webcam hand tracking.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --open",
+    "build": "vite build",
+    "preview": "vite preview",
+    "postinstall": "node scripts/setup.mjs"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "0.10.14",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.1"
+  }
+}

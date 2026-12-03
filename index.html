@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#080d19" />
+  <meta name="description" content="A two-player ping-pong game controlled by both hands using real-time webcam hand tracking." />
+  <title>Hand Tracked Ping Pong</title>
+</head>
+<body>
+  <video id="video" playsinline muted></video>
+  <div class="backdrop"></div>
+  <canvas id="scene"></canvas>
+  <canvas id="fx"></canvas>
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">🏓</div><div><strong>HAND TRACKED</strong><span>TWO-HAND PING PONG</span></div></div>
+    <div class="live"><i></i> LOCAL TWO-PLAYER</div>
+    <button id="btn-feed">CAM FEED</button>
+  </header>
+  <aside class="panel">
+    <div class="eyebrow">COMPUTER VISION · TWO-PLAYER ARCADE</div>
+    <h1>Two hands.<br><em>One rally.</em></h1>
+    <p class="intro">Play both sides of a virtual ping-pong table. Each hand controls its own paddle. Keep both hands in view and rally against yourself or challenge a friend.</p>
+    <div class="scoreboard">
+      <div><span>PLAYER 1 · LEFT HAND</span><b id="left-score">0</b></div>
+      <div class="score-divider">:</div>
+      <div><span>PLAYER 2 · RIGHT HAND</span><b id="right-score">0</b></div>
+    </div>
+    <div class="metrics">
+      <div><span>TRACKING</span><b id="status">Camera off</b></div>
+      <div><span>HANDS FOUND</span><b id="hand-count">0 / 2</b></div>
+      <div><span>PLAYER 1</span><b id="left-hand">NOT FOUND</b></div>
+      <div><span>PLAYER 2</span><b id="right-hand">NOT FOUND</b></div>
+      <div><span>RALLY HITS</span><b id="rally-score">0</b></div>
+      <div><span>MODE</span><b id="gesture">TWO-HAND DUEL</b></div>
+    </div>
+    <div class="instructions">
+      <div class="section-label">HOW TO PLAY</div>
+      <div class="instruction"><span class="icon">🤚</span><div><b>Player 1 uses left hand</b><small>Move your left palm to control the cyan paddle.</small></div></div>
+      <div class="instruction"><span class="icon">✋</span><div><b>Player 2 uses right hand</b><small>Move your right palm to control the coral paddle.</small></div></div>
+      <div class="instruction"><span class="icon">🏓</span><div><b>Return the ball</b><small>Move your paddle into the ball's path to rally.</small></div></div>
+      <div class="instruction"><span class="icon">R</span><div><b>Restart match</b><small>Press R to reset the score and serve again.</small></div></div>
+    </div>
+    <div class="footer-note"><span class="pulse"></span> BOTH HANDS REQUIRED · NO CONTROLLERS</div>
+  </aside>
+  <div class="bottom-hint" id="hint">Show both hands to start the two-player rally.</div>
+  <div id="toast"></div>
+  <section id="start">
+    <div class="start-card">
+      <div class="start-orb"></div>
+      <div class="eyebrow">HAND TRACKED · PING PONG</div>
+      <h2>Two hands.<br><em>Two players.</em></h2>
+      <p>Each of your hands controls one paddle on opposite ends of the table. Move both hands to keep the ball in play. Play solo or challenge a friend standing beside you.</p>
+      <button id="btn-cam" class="primary">Enable camera & play</button>
+      <small>Hand tracking runs locally in your browser. Allow camera access and keep both hands visible.</small>
+    </div>
+  </section>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
