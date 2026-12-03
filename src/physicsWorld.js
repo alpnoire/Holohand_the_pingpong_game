@@ -330,7 +330,7 @@ export class PhysicsWorld {
         );
         this.trailPoints.push(new THREE.Vector3(this.ballPosition.x, this.ballPosition.y, 0.68));
         if (this.trailPoints.length > 16) this.trailPoints.shift();
-        this.trailGeometry.setFromPoints(this.trailPoints);
+        if (this.trailPoints.length >= 2) this.trailGeometry.setFromPoints(this.trailPoints);
       }
     }
   }
@@ -350,7 +350,7 @@ export class PhysicsWorld {
       this.paddles[key].visible = false;
     }
     this.trailPoints.length = 0;
-    this.trailGeometry.setFromPoints([]);
+    this.trailGeometry.setDrawRange(0, 0);
     this.onEvent('SCORE', { ...this.scores, rally: 0 });
   }
 }
