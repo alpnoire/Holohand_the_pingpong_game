@@ -73,3 +73,9 @@ body.feed #video{display:block}.backdrop{position:fixed;inset:0;background:radia
     width:max-content;max-width:90vw;padding:8px 13px;border:1px solid #70dafa55;border-radius:20px;
     background:#081522dd;color:#c8f4ff;font-size:10px;text-align:center;pointer-events:none}
 }
+
+/* Match clock */
+.panel .metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+#match-time.urgent{color:#ff7c86;text-shadow:0 0 12px #ff536a88;animation:timerPulse .8s ease-in-out infinite alternate}
+@keyframes timerPulse{from{opacity:1}to{opacity:.58}}
+@media(max-width:760px){.panel .metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}

@@ -27,6 +27,8 @@ This is a standalone project and is separate from HoloHand Physics Lab.
 - Fixed-step physics simulation and swept paddle collision detection to reduce missed high-speed contacts.
 - Table boundaries, net, ball trail, paddle details and shadows.
 - Live score, rally counter and hit notifications.
+- 60-second timed matches with a live countdown that begins on the first serve.
+- Automatic match-end detection, winner/draw announcement and one-key rematch.
 - Responsive camera framing with a rotate-to-landscape hint on phones.
 - Optional webcam background.
 - Local browser processing. No backend or API key is required.
@@ -60,9 +62,12 @@ npm run dev
 
 Open the local URL printed by Vite, allow camera access and show both hands. Webcam access works on `localhost` or an HTTPS origin.
 
+Run the automated match-clock and scoring checks with `npm test`.
+
 Create and preview a production build:
 
 ```bash
+npm test
 npm run build
 npm run preview
 ```
@@ -112,7 +117,7 @@ index.html          Application entry point
 
 ## Roadmap
 
-- Add sound effects, serve selection and match-point rules.
+- Add sound effects and serve selection.
 - Improve depth-aware hand interaction and ball trajectory.
 - Add difficulty and tournament modes.
 - Add remote multiplayer.

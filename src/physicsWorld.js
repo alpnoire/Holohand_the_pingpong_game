@@ -16,6 +16,11 @@ export class PhysicsWorld {
     this.paddleRadius = 0.49;
     this.scores = { left: 0, right: 0 };
     this.rally = 0;
+    this.matchDuration = 60;
+    this.matchTimeRemaining = this.matchDuration;
+    this.matchStarted = false;
+    this.matchEnded = false;
+    this.lastTimerSecond = this.matchDuration;
     this.playing = false;
     this.waitingForServe = false;
     this.serveTimer = 0;
@@ -197,9 +202,14 @@ export class PhysicsWorld {
     this.playing = true;
     this.scores = { left: 0, right: 0 };
     this.rally = 0;
+    this.matchTimeRemaining = this.matchDuration;
+    this.matchStarted = false;
+    this.matchEnded = false;
+    this.lastTimerSecond = this.matchDuration;
     this.waitingForServe = true;
     this.serveTimer = 0.8;
     this.onEvent('SCORE', { ...this.scores, rally: 0 });
+    this.onEvent('TIME', this.matchDuration);
     this.onEvent('STATUS', 'Show both hands to control both paddles');
   }
 
@@ -209,7 +219,9 @@ export class PhysicsWorld {
     this.ballSpeed = this.minBallSpeed;
     this.ballVelocity.set(direction * this.ballSpeed, (Math.random() - 0.5) * 1.4);
     this.ball.position.set(this.ballPosition.x, this.ballPosition.y, 0.72);
+    this.matchStarted = true;
     this.waitingForServe = false;
+    this.onEvent("TIME", Math.ceil(this.matchTimeRemaining));
     this.hitCooldown = 0.18;
     this.trailPoints.length = 0;
     this.onEvent('SERVE');
@@ -244,6 +256,19 @@ export class PhysicsWorld {
     this.onEvent('SCORE', { ...this.scores, rally: this.rally });
   }
 
+  endMatch() {
+    if (this.matchEnded) return;
+    this.matchEnded = true;
+    this.playing = false;
+    this.waitingForServe = true;
+    this.ballVelocity.set(0, 0);
+    this.onEvent("TIME", 0);
+    const winner = this.scores.left === this.scores.right
+      ? null
+      : (this.scores.left > this.scores.right ? "left" : "right");
+    this.onEvent("MATCH_END", { left: this.scores.left, right: this.scores.right, winner });
+  }
+
   scorePoint(winner) {
     this.scores[winner]++;
     this.waitingForServe = true;
@@ -255,8 +280,22 @@ export class PhysicsWorld {
     this.onEvent('SCORE', { ...this.scores, rally: 0 });
   }
 
-  update(dt) {
+  update(dt, elapsedTime = dt) {
     if (!this.playing) return;
+    // Use wall-clock elapsed time for the match clock, even when rendering slows down.
+    // The clock begins on the first serve and continues through point resets.
+    if (this.matchStarted && !this.matchEnded) {
+      this.matchTimeRemaining = Math.max(0, this.matchTimeRemaining - elapsedTime);
+      const second = Math.ceil(this.matchTimeRemaining);
+      if (second !== this.lastTimerSecond) {
+        this.lastTimerSecond = second;
+        this.onEvent("TIME", second);
+      }
+      if (this.matchTimeRemaining <= 0) {
+        this.endMatch();
+        return;
+      }
+    }
     // Fixed substeps keep paddle/ball collisions accurate even when the frame rate dips.
     let remaining = Math.min(dt, 0.08);
     const substep = 1 / 120;
@@ -343,6 +382,11 @@ export class PhysicsWorld {
     this.ball.position.set(0, 0, 0.72);
     this.scores = { left: 0, right: 0 };
     this.rally = 0;
+    this.matchTimeRemaining = this.matchDuration;
+    this.matchStarted = false;
+    this.matchEnded = false;
+    this.lastTimerSecond = this.matchDuration;
+    this.onEvent("TIME", this.matchDuration);
     for (const key of ['left', 'right']) {
       this.previous[key] = null;
       this.paddleVelocity[key].set(0, 0);

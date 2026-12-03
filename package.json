@@ -1,14 +1,15 @@
 {
   "name": "holohand-ping-pong-game",
   "private": true,
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "A fast two-player 3D ping-pong game controlled by real-time webcam hand tracking.",
   "type": "module",
   "scripts": {
     "dev": "vite --open",
     "build": "vite build",
     "preview": "vite preview",
-    "postinstall": "node scripts/setup.mjs"
+    "postinstall": "node scripts/setup.mjs",
+    "test": "node scripts/test-match-timer.mjs"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "0.10.14",

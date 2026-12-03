@@ -31,6 +31,7 @@ resize();
 addEventListener('resize', resize);
 
 let toastTimer;
+let matchFinished = false;
 function toast(message) {
   $('toast').textContent = message;
   $('toast').classList.add('show');
@@ -44,9 +45,25 @@ const physics = new PhysicsWorld(scene, camera, (event, value) => {
     $('rally-score').textContent = String(value.rally);
   }
   if (event === 'HANDS') $('hand-count').textContent = String(value);
+  if (event === 'TIME') {
+    const seconds = Math.max(0, Number(value) || 0);
+    const minutes = Math.floor(seconds / 60);
+    const remainder = String(seconds % 60).padStart(2, '0');
+    $('match-time').textContent = minutes + ':' + remainder;
+    $('match-time').classList.toggle('urgent', seconds <= 10);
+  }
+  if (event === 'MATCH_END') {
+    matchFinished = true;
+    const result = value.winner === null
+      ? 'MATCH DRAW ' + value.left + '–' + value.right
+      : (value.winner === 'left' ? 'PLAYER 1' : 'PLAYER 2') + ' WINS ' + value.left + '–' + value.right;
+    setStatus('Match finished', 'ok');
+    $('hint').textContent = result + '. Press R to play again.';
+    toast('TIME UP · ' + result);
+  }
   if (event === 'HIT') {
     const label = value.player === 'left' ? 'PLAYER 1' : 'PLAYER 2';
-    toast(value.swing > 7 ? `ÃƒÂ°Ã…Â¸Ã¢â‚¬ÂÃ‚Â¥ SMASH! ${label} Ãƒâ€šÃ‚Â· ${value.speed}` : `${label} returns Ãƒâ€šÃ‚Â· ${value.speed}`);
+    toast(value.swing > 7 ? '🔥 SMASH! ' + label + ' · ' + value.speed : label + ' returns · ' + value.speed);
   }
   if (event === 'POINT') toast(value === 'left' ? 'Point to Player 1!' : 'Point to Player 2!');
   if (event === 'SERVE') toast('Rally on!');
@@ -76,11 +93,12 @@ async function startCamera() {
     await video.play();
     cameraOn = true;
     document.body.classList.add('feed');
-    setStatus('Loading hand trackingÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦', 'warn');
+    setStatus('Loading hand tracking…', 'warn');
     await tracker.init();
+    matchFinished = false;
     physics.startGame();
     setStatus('Show both hands', 'warn');
-    toast('Player 1: left hand ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· Player 2: right hand');
+    toast('Player 1: left hand · Player 2: right hand');
   } catch (error) {
     console.error(error);
     setStatus('Camera unavailable', 'warn');
@@ -99,10 +117,13 @@ function updateHands(dt, freshFrame = false) {
   if (freshFrame) physics.updatePaddles(live, dt);
   $('left-hand').textContent = left ? 'CONNECTED' : 'NOT FOUND';
   $('right-hand').textContent = right ? 'CONNECTED' : 'NOT FOUND';
-  if (left && right) {
+  if (matchFinished) {
+    setStatus('Match finished', 'ok');
+    $('gesture').textContent = 'MATCH COMPLETE';
+  } else if (left && right) {
     setStatus('Both players ready', 'ok');
     $('gesture').textContent = 'TWO-HAND DUEL';
-    $('hint').textContent = 'Player 1: left hand ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· Player 2: right hand ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· Move your palms to return the ball.';
+    $('hint').textContent = 'Player 1: left hand · Player 2: right hand · Move your palms to return the ball.';
   } else if (cameraOn) {
     setStatus('Find both hands', 'warn');
     $('gesture').textContent = 'WAITING FOR 2 HANDS';
@@ -134,7 +155,8 @@ let previous = performance.now() / 1000;
 let previousHandFrame = 0;
 function frame(now) {
   const time = now / 1000;
-  const dt = Math.min(0.04, Math.max(0.001, time - previous));
+  const elapsed = Math.max(0.001, time - previous);
+  const dt = Math.min(0.04, elapsed);
   previous = time;
   let freshHandFrame = false;
   let handDt = dt;
@@ -147,7 +169,7 @@ function frame(now) {
     freshHandFrame = true;
   }
   updateHands(handDt, freshHandFrame);
-  physics.update(dt);
+  physics.update(dt, elapsed);
   drawHands();
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
@@ -156,8 +178,10 @@ requestAnimationFrame(frame);
 
 addEventListener('keydown', (event) => {
   if (event.key.toLowerCase() === 'r' && cameraOn) {
+    matchFinished = false;
     physics.startGame();
-    toast('New match ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· get both hands ready');
+    $('hint').textContent = 'New 60-second match. Show both hands to begin.';
+    toast('New match · get both hands ready');
   }
 });
 
