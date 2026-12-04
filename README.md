@@ -31,7 +31,7 @@ This is a standalone project and is separate from HoloHand Physics Lab.
 - Fixed-step physics simulation and swept paddle collision detection to reduce missed high-speed contacts.
 - Table boundaries, net, ball trail, paddle details and shadows.
 - Live score, rally counter and hit notifications.
-- 60-second timed matches with a live countdown that begins on the first serve.
+- 150-second timed matches with a live countdown that begins on the first serve.
 - Automatic match-end detection, winner/draw announcement and a Next Game rematch flow with fresh hand calibration.
 - Responsive camera framing with a rotate-to-landscape hint on phones.
 - Optional webcam background.

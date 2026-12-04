@@ -16,7 +16,7 @@ export class PhysicsWorld {
     this.paddleRadius = 0.49;
     this.scores = { left: 0, right: 0 };
     this.rally = 0;
-    this.matchDuration = 60;
+    this.matchDuration = 150;
     this.matchTimeRemaining = this.matchDuration;
     this.matchStarted = false;
     this.matchEnded = false;

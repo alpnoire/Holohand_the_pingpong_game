@@ -208,7 +208,7 @@ function startMatch() {
     ? 'Move your hand to control the cyan paddle. The AI controls the coral paddle.'
     : 'Player 1: left zone · Player 2: right zone. Move your palms to return the ball.';
   setStatus('Players connected', 'ok');
-  toast('MATCH STARTING · 60 SECONDS');
+  toast('MATCH STARTING · 150 SECONDS');
 }
 async function startCamera() {
   $('start').classList.add('gone');

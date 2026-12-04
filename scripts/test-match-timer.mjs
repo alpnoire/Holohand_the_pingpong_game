@@ -6,13 +6,13 @@ const events = [];
 const world = new PhysicsWorld(new THREE.Scene(), new THREE.PerspectiveCamera(), (name, value) => events.push({ name, value }));
 
 world.startGame();
-assert.equal(world.matchTimeRemaining, 60);
+assert.equal(world.matchTimeRemaining, 150);
 world.serve();
 world.waitingForServe = true;
 assert.equal(world.matchStarted, true);
 world.scorePoint('left');
 assert.equal(world.scores.left, 1);
-world.update(0.04, 30);
+world.update(0.04, 120);
 assert.equal(Math.ceil(world.matchTimeRemaining), 30);
 assert.ok(events.some((event) => event.name === 'TIME' && event.value === 30));
 world.update(0.04, 30);
@@ -22,11 +22,11 @@ assert.ok(events.some((event) => event.name === 'MATCH_END' && event.value.winne
 assert.equal(events.findLast((event) => event.name === 'MATCH_END').value.left, 1);
 
 world.startGame();
-assert.equal(world.matchTimeRemaining, 60);
+assert.equal(world.matchTimeRemaining, 150);
 assert.equal(world.matchEnded, false);
 world.serve();
 world.waitingForServe = true;
-world.update(0.04, 60);
+world.update(0.04, 150);
 assert.ok(events.some((event) => event.name === 'MATCH_END' && event.value.winner === null));
 
 // Swept paddle collision must catch a fast crossing even when neither endpoint overlaps.
