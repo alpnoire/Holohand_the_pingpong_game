@@ -18,7 +18,7 @@
   <canvas id="fx"></canvas>
   <header class="topbar">
     <div class="brand"><div class="brand-mark">🏓</div><div><strong>HAND TRACKED</strong><span>TWO-HAND PING PONG</span></div></div>
-    <div class="live"><i></i> LOCAL TWO-PLAYER</div>
+    <div class="live"><i></i> <span id="game-mode-tag">LOCAL TWO-PLAYER</span></div>
     <div class="top-actions"><button id="btn-next-game" class="next-game" hidden>NEXT GAME ↻</button><button id="btn-feed">CAM FEED</button></div>
   </header>
   <aside class="panel">
@@ -26,9 +26,9 @@
     <h1>Two hands.<br><em>One rally.</em></h1>
     <p class="intro">Play both sides of a virtual ping-pong table. Each hand controls its own paddle. Keep both hands in view and rally against yourself or challenge a friend.</p>
     <div class="scoreboard">
-      <div><span>PLAYER 1 · LEFT HAND</span><b id="left-score">0</b></div>
+      <div><span id="left-score-label">PLAYER 1 · HUMAN</span><b id="left-score">0</b></div>
       <div class="score-divider">:</div>
-      <div><span>PLAYER 2 · RIGHT HAND</span><b id="right-score">0</b></div>
+      <div><span id="right-score-label">PLAYER 2 · HUMAN</span><b id="right-score">0</b></div>
     </div>
     <div class="metrics">
       <div><span>TRACKING</span><b id="status">Camera off</b></div>
@@ -52,13 +52,42 @@
   <div class="bottom-hint" id="hint">Show both hands to start the two-player rally.</div>
   <div id="toast"></div>
   <section id="start">
-    <div class="start-card">
+    <div class="start-card mode-card">
       <div class="start-orb"></div>
-      <div class="eyebrow">HAND TRACKED · PING PONG</div>
-      <h2>Two hands.<br><em>Two players.</em></h2>
-      <p>Race the clock in a 60-second match. Every successful return keeps the rally alive. The player with the most points when time expires wins.</p>
-      <button id="btn-cam" class="primary">Enable camera & play</button>
-      <small>Hand tracking runs locally in your browser. Allow camera access and keep both hands visible.</small>
+      <div class="eyebrow">HOLOHAND · ARCADE</div>
+      <h2>Choose your<br><em>opponent.</em></h2>
+      <div class="mode-options">
+        <button id="mode-two-player" class="mode-option selected" data-mode="two-player" type="button">
+          <span class="mode-icon">✋ ✋</span><b>2 PLAYERS</b><small>Two hands · local duel</small>
+        </button>
+        <button id="mode-ai" class="mode-option" data-mode="ai" type="button">
+          <span class="mode-icon">✋ 🤖</span><b>VS AI</b><small>One hand · AI opponent</small>
+        </button>
+      </div>
+      <p id="mode-description">Connect one hand in each marked area. Two players share the same camera.</p>
+      <button id="btn-cam" class="primary">Enable camera & continue</button>
+      <small>Hand tracking runs locally in your browser. Your camera feed is not uploaded.</small>
+    </div>
+  </section>
+  <section id="ready-screen" hidden>
+    <div class="ready-card">
+      <div class="eyebrow">PLAYER CALIBRATION · HAND LOCK</div>
+      <h2>Step into<br><em>your zones.</em></h2>
+      <p id="ready-message">Place one hand in each coloured area to connect both players.</p>
+      <div class="connection-grid">
+        <div class="connection-player player-one">
+          <span class="connection-dot"></span><b>PLAYER 1</b>
+          <small>CYAN ZONE · LEFT SIDE</small>
+          <strong id="player-one-state" class="connection-state">MOVE HAND INTO ZONE</strong>
+        </div>
+        <div class="connection-player player-two">
+          <span class="connection-dot"></span><b id="mode-label">PLAYER 2</b>
+          <small id="player-two-role">CORAL ZONE · RIGHT SIDE</small>
+          <strong id="player-two-state" class="connection-state">MOVE HAND INTO ZONE</strong>
+        </div>
+      </div>
+      <div class="countdown-wrap"><span>GAME STARTS IN</span><strong id="ready-countdown">—</strong></div>
+      <small>Hold each hand inside its marked area. Hands lock after a short steady hold. If a hand leaves its zone, it disconnects.</small>
     </div>
   </section>
   <script type="module" src="/src/main.js"></script>

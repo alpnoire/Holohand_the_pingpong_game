@@ -1,7 +1,7 @@
 {
   "name": "holohand-ping-pong-game",
   "private": true,
-  "version": "1.0.3",
+  "version": "1.1.0",
   "description": "A fast two-player 3D ping-pong game controlled by real-time webcam hand tracking.",
   "type": "module",
   "scripts": {

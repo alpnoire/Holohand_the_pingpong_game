@@ -33,6 +33,8 @@ export class PhysicsWorld {
     this.maxBallSpeed = 12.8;
     this.speedGainPerHit = 0.38;
     this.maxHandSwingSpeed = 13.5;
+    this.mode = 'two-player';
+    this.aiReactionSpeed = 5.2;
     this.ballPosition = new THREE.Vector2(0, 0);
     this.ballVelocity = new THREE.Vector2(0, 0);
 
@@ -198,7 +200,8 @@ export class PhysicsWorld {
     return ready;
   }
 
-  startGame() {
+  startGame(mode = 'two-player') {
+    this.mode = mode;
     this.playing = true;
     this.scores = { left: 0, right: 0 };
     this.rally = 0;
@@ -316,8 +319,31 @@ export class PhysicsWorld {
     this.onEvent('SCORE', { ...this.scores, rally: 0 });
   }
 
+  updateAIPaddle(dt) {
+    const paddle = this.paddles.right;
+    if (this.mode !== 'ai') return;
+    paddle.visible = true;
+    let targetY = 0;
+    if (this.ballVelocity.x > 0 && this.ballPosition.x < this.paddleX) {
+      const travel = (this.paddleX - this.ballPosition.x) / Math.max(2.5, this.ballVelocity.x);
+      targetY = this.ballPosition.y + this.ballVelocity.y * travel * 0.72;
+      const wall = this.bounds.y - this.ballRadius;
+      const span = wall * 2;
+      const folded = ((targetY + wall) % (span * 2) + span * 2) % (span * 2);
+      targetY = folded <= span ? folded - wall : wall - (folded - span);
+    }
+    targetY = THREE.MathUtils.clamp(targetY, -this.bounds.y + this.paddleRadius, this.bounds.y - this.paddleRadius);
+    const currentY = paddle.position.y;
+    const maxStep = this.aiReactionSpeed * Math.min(dt, 0.05);
+    const nextY = currentY + THREE.MathUtils.clamp(targetY - currentY, -maxStep, maxStep);
+    this.paddleVelocity.right.set(0, (nextY - currentY) / Math.max(dt, 0.008));
+    this.filteredPaddleVelocity.right.lerp(this.paddleVelocity.right, 0.3);
+    paddle.position.set(this.paddleX, nextY, 0.92);
+  }
+
   update(dt, elapsedTime = dt) {
     if (!this.playing) return;
+    this.updateAIPaddle(dt);
     // Use wall-clock elapsed time for the match clock, even when rendering slows down.
     // The clock begins on the first serve and continues through point resets.
     if (this.matchStarted && !this.matchEnded) {

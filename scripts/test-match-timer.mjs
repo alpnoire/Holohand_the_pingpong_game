@@ -44,4 +44,13 @@ missWorld.paddles.left.visible = true;
 missWorld.ballVelocity.set(-12.8, 0);
 assert.equal(missWorld.handlePaddleCollision('left', missWorld.paddles.left.position.x + 0.8, 1.2, missWorld.paddles.left.position.x - 0.8, 1.2), false);
 
-console.log('PASS: timer, scoring, winner/draw, restart, swept paddle collision, and clean misses.');
+// AI mode owns the right paddle and moves it toward an incoming ball.
+const aiWorld = new PhysicsWorld(new THREE.Scene(), new THREE.PerspectiveCamera());
+aiWorld.startGame('ai');
+aiWorld.ballPosition.set(0, 1.4);
+aiWorld.ballVelocity.set(6, 0);
+aiWorld.update(1 / 30, 1 / 30);
+assert.equal(aiWorld.paddles.right.visible, true);
+assert.ok(aiWorld.paddles.right.position.y > 0, 'AI paddle should react to a ball approaching its side');
+
+console.log('PASS: timer, scoring, winner/draw, restart, swept collisions, clean misses, and AI paddle control.');
