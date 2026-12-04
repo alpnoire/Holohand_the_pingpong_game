@@ -227,6 +227,42 @@ export class PhysicsWorld {
     this.onEvent('SERVE');
   }
 
+  handlePaddleCollision(key, fromX, fromY, toX, toY) {
+    const paddle = this.paddles[key];
+    if (!paddle.visible) return false;
+    const dx = toX - fromX;
+    const dy = toY - fromY;
+    const lengthSq = dx * dx + dy * dy;
+    const t = lengthSq > 1e-10
+      ? THREE.MathUtils.clamp(((paddle.position.x - fromX) * dx + (paddle.position.y - fromY) * dy) / lengthSq, 0, 1)
+      : 0;
+    const contactX = fromX + dx * t;
+    const contactY = fromY + dy * t;
+    const offsetX = contactX - paddle.position.x;
+    const offsetY = contactY - paddle.position.y;
+    const combinedRadius = this.paddleRadius + this.ballRadius;
+    if (offsetX * offsetX + offsetY * offsetY > combinedRadius * combinedRadius) return false;
+
+    // Only accept an impact arriving from the court-facing side.
+    if ((key === 'left' && this.ballVelocity.x >= 0) || (key === 'right' && this.ballVelocity.x <= 0)) return false;
+
+    // Resolve the ball to the impact side before applying the return impulse.
+    // This prevents it remaining embedded in the paddle and being detected twice.
+    const normalLength = Math.hypot(offsetX, offsetY) || 1;
+    const nx = offsetX / normalLength;
+    const ny = offsetY / normalLength;
+    this.ballPosition.set(
+      paddle.position.x + nx * (combinedRadius + 0.012),
+      paddle.position.y + ny * (combinedRadius + 0.012),
+    );
+    // Keep the rebound on the correct side even for a near-edge contact.
+    this.ballPosition.x = key === 'left'
+      ? Math.max(this.ballPosition.x, paddle.position.x + combinedRadius * 0.72)
+      : Math.min(this.ballPosition.x, paddle.position.x - combinedRadius * 0.72);
+    this.hitPaddle(key);
+    return true;
+  }
+
   hitPaddle(key) {
     const paddle = this.paddles[key];
     const offset = THREE.MathUtils.clamp(
@@ -325,32 +361,12 @@ export class PhysicsWorld {
         this.ballVelocity.y *= -0.96;
       }
 
-      // Swept paddle collision: test the ball's path across the paddle plane,
-      // rather than waiting until its centre has already passed the paddle.
+      // Swept-circle collision checks the complete ball path against each round paddle.
+      // Unlike a thin X-plane test, this catches fast balls and edge contacts before tunnelling.
       if (this.hitCooldown <= 0 && this.ballVelocity.x < 0) {
-        const paddle = this.paddles.left;
-        const planeX = paddle.position.x + this.paddleRadius * 0.55;
-        if (paddle.visible && previousX > planeX && this.ballPosition.x <= planeX) {
-          const t = THREE.MathUtils.clamp((previousX - planeX) / Math.max(1e-6, previousX - this.ballPosition.x), 0, 1);
-          const contactY = THREE.MathUtils.lerp(previousY, this.ballPosition.y, t);
-          if (Math.abs(contactY - paddle.position.y) <= this.paddleRadius + this.ballRadius * 0.72) {
-            this.ballPosition.set(planeX + 0.012, contactY, 0);
-            this.hitPaddle('left');
-          }
-        }
-      }
-
-      if (this.hitCooldown <= 0 && this.ballVelocity.x > 0) {
-        const paddle = this.paddles.right;
-        const planeX = paddle.position.x - this.paddleRadius * 0.55;
-        if (paddle.visible && previousX < planeX && this.ballPosition.x >= planeX) {
-          const t = THREE.MathUtils.clamp((planeX - previousX) / Math.max(1e-6, this.ballPosition.x - previousX), 0, 1);
-          const contactY = THREE.MathUtils.lerp(previousY, this.ballPosition.y, t);
-          if (Math.abs(contactY - paddle.position.y) <= this.paddleRadius + this.ballRadius * 0.72) {
-            this.ballPosition.set(planeX - 0.012, contactY, 0);
-            this.hitPaddle('right');
-          }
-        }
+        this.handlePaddleCollision('left', previousX, previousY, this.ballPosition.x, this.ballPosition.y);
+      } else if (this.hitCooldown <= 0 && this.ballVelocity.x > 0) {
+        this.handlePaddleCollision('right', previousX, previousY, this.ballPosition.x, this.ballPosition.y);
       }
 
       // A miss is scored as soon as the ball clears the paddle line.

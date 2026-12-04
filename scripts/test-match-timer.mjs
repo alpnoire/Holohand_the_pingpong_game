@@ -29,4 +29,19 @@ world.waitingForServe = true;
 world.update(0.04, 60);
 assert.ok(events.some((event) => event.name === 'MATCH_END' && event.value.winner === null));
 
-console.log('PASS: real-time countdown, point scoring, winner detection, tied match, and restart.');
+// Swept paddle collision must catch a fast crossing even when neither endpoint overlaps.
+const collisionWorld = new PhysicsWorld(new THREE.Scene(), new THREE.PerspectiveCamera());
+collisionWorld.paddles.left.visible = true;
+collisionWorld.paddles.right.visible = true;
+const leftX = collisionWorld.paddles.left.position.x;
+collisionWorld.ballVelocity.set(-12.8, 0);
+assert.equal(collisionWorld.handlePaddleCollision('left', leftX + 0.8, 0, leftX - 0.8, 0), true);
+assert.ok(collisionWorld.ballVelocity.x > 0, 'left paddle must send the ball back into court');
+assert.ok(collisionWorld.ballPosition.x > leftX, 'ball must be separated from the paddle after impact');
+
+const missWorld = new PhysicsWorld(new THREE.Scene(), new THREE.PerspectiveCamera());
+missWorld.paddles.left.visible = true;
+missWorld.ballVelocity.set(-12.8, 0);
+assert.equal(missWorld.handlePaddleCollision('left', missWorld.paddles.left.position.x + 0.8, 1.2, missWorld.paddles.left.position.x - 0.8, 1.2), false);
+
+console.log('PASS: timer, scoring, winner/draw, restart, swept paddle collision, and clean misses.');

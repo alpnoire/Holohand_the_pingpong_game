@@ -58,7 +58,8 @@ const physics = new PhysicsWorld(scene, camera, (event, value) => {
       ? 'MATCH DRAW ' + value.left + '–' + value.right
       : (value.winner === 'left' ? 'PLAYER 1' : 'PLAYER 2') + ' WINS ' + value.left + '–' + value.right;
     setStatus('Match finished', 'ok');
-    $('hint').textContent = result + '. Press R to play again.';
+    $('hint').textContent = result + '. Choose NEXT GAME for a fresh round.';
+    $('btn-next-game').hidden = false;
     toast('TIME UP · ' + result);
   }
   if (event === 'HIT') {
@@ -96,6 +97,7 @@ async function startCamera() {
     setStatus('Loading hand tracking…', 'warn');
     await tracker.init();
     matchFinished = false;
+    $('btn-next-game').hidden = true;
     physics.startGame();
     setStatus('Show both hands', 'warn');
     toast('Player 1: left hand · Player 2: right hand');
@@ -108,6 +110,16 @@ async function startCamera() {
 }
 $('btn-cam').onclick = startCamera;
 $('btn-feed').onclick = () => document.body.classList.toggle('feed');
+function startNextGame() {
+  if (!cameraOn) return;
+  matchFinished = false;
+  $('btn-next-game').hidden = true;
+  physics.startGame();
+  $('hint').textContent = 'New 60-second match. Show both hands to begin.';
+  $('gesture').textContent = 'TWO-HAND DUEL';
+  toast('Next game · get both hands ready');
+}
+$('btn-next-game').onclick = startNextGame;
 
 function updateHands(dt, freshFrame = false) {
   const live = hands.filter((hand) => !hand.held);
@@ -178,10 +190,7 @@ requestAnimationFrame(frame);
 
 addEventListener('keydown', (event) => {
   if (event.key.toLowerCase() === 'r' && cameraOn) {
-    matchFinished = false;
-    physics.startGame();
-    $('hint').textContent = 'New 60-second match. Show both hands to begin.';
-    toast('New match · get both hands ready');
+    startNextGame();
   }
 });
 
